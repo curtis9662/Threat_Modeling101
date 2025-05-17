@@ -1,6 +1,6 @@
 <h2>Threat Modeling Strategy Designing</h2>
 
-<p><strong>Ask as many questions as possible about your system.</strong> Here are a few questions to consider:</p>
+<p><strong>Ask as many questions as possible about stakeholder/developer systems.</strong> Here are a few questions to consider:</p>
 
 <table>
   <thead>
