@@ -1,117 +1,135 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>System Design Security Questions</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      line-height: 1.6;
-      padding: 20px;
-      background-color: #f4f4f4;
-    }
-    h1, h2 {
-      color: #333;
-    }
-    pre {
-      background-color: #fff;
-      border: 1px solid #ddd;
-      padding: 15px;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-    }
-    .note {
-      margin-top: 20px;
-      background-color: #e6f7ff;
-      padding: 15px;
-      border-left: 5px solid #2196F3;
-    }
-  </style>
-</head>
-<body>
+<h2>Threat Modeling Strategy Designing</h2>
 
-  <h1>System Design: Security-Oriented Questions</h1>
-  <p>Ask as many questions as possible about your system. Here are a few to consider:</p>
+<p><strong>Ask as many questions as possible about your system.</strong> Here are a few questions to consider:</p>
 
-  <h2>Area-by-Area Questions</h2>
-  <pre>
-<strong>System description</strong>
-- What does the system do?
-- What are the business processes handled by the service?
-- Are they clearly defined?
+<table>
+  <thead>
+    <tr>
+      <th>Area</th>
+      <th>Questions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>System description</td>
+      <td>
+        What does the system do?<br>
+        What are the business processes handled by the service?<br>
+        Are they clearly defined?
+      </td>
+    </tr>
+    <tr>
+      <td>System environment</td>
+      <td>
+        Will the system be built on the cloud or on-premise?<br>
+        On which OS will it be built?<br>
+        Will containers be used?<br>
+        Is the system an application, service, or something entirely different?
+      </td>
+    </tr>
+    <tr>
+      <td>Scenarios</td>
+      <td>
+        How will the system be used?<br>
+        How will it not be used?
+      </td>
+    </tr>
+    <tr>
+      <td>Permissions</td>
+      <td>
+        Does the system have script-execution, data, or hardware-access requirements?<br>
+        If so, what are they?
+      </td>
+    </tr>
+    <tr>
+      <td>Cloud provider</td>
+      <td>
+        Which cloud provider will the system use?<br>
+        What default security configuration options does it provide?<br>
+        How do these options affect the system security requirements?
+      </td>
+    </tr>
+    <tr>
+      <td>Operating system</td>
+      <td>
+        Which Operating System will the system use?<br>
+        What default security configuration options does it offer?<br>
+        How do these options affect the system security requirements?
+      </td>
+    </tr>
+    <tr>
+      <td>First- and third-party</td>
+      <td>
+        Which first- and third-party services will the system use?<br>
+        What default security configuration options do they offer?<br>
+        How do these options affect the system security requirements?
+      </td>
+    </tr>
+    <tr>
+      <td>Accounts</td>
+      <td>
+        What are the account types that will be used in the system, like users and administrators?<br>
+        Will these accounts be local or cloud-enabled?<br>
+        What access do they need and why?
+      </td>
+    </tr>
+    <tr>
+      <td>Identity & access control</td>
+      <td>
+        How will the system help secure those accounts?<br>
+        Will it rely on Microsoft Entra ID?<br>
+        Will it use features like Access Control Lists (ACL), multi-factor authentication (MFA), and Session control?
+      </td>
+    </tr>
+    <tr>
+      <td>Tokens & sessions</td>
+      <td>
+        Will the system process requests like SOAP or REST APIs?<br>
+        How will it handle different sessions?
+      </td>
+    </tr>
+    <tr>
+      <td>Bypass</td>
+      <td>
+        Will the system use or require back doors?<br>
+        If so, how will it work?
+      </td>
+    </tr>
+    <tr>
+      <td>Logging, monitoring and backing up</td>
+      <td>
+        What are the mechanisms the system uses to log security events, monitor for anomalies, and back up system data?<br>
+        Which event types will it capture?
+      </td>
+    </tr>
+    <tr>
+      <td>Network</td>
+      <td>
+        What are all the intrusion, detection, and protection systems that will be used?<br>
+        How will communication be encrypted?
+      </td>
+    </tr>
+    <tr>
+      <td>Data</td>
+      <td>
+        What type of data will the system create or handle?<br>
+        What will the data classification type be?<br>
+        How will the system trust data sources?<br>
+        How will it parse data?<br>
+        What will be the expected input and output behaviors?<br>
+        How will validation be handled?<br>
+        How will data be encrypted across all states?
+      </td>
+    </tr>
+    <tr>
+      <td>Secrets management</td>
+      <td>
+        How will the system handle keys, certificates, and credentials?
+      </td>
+    </tr>
+  </tbody>
+</table>
 
-<strong>System environment</strong>
-- Will the system be built on the cloud or on-premise?
-- On which OS will it be built?
-- Will containers be used?
-- Is the system an application, service, or something entirely different?
-
-<strong>Scenarios</strong>
-- How will the system be used?
-- How will it not be used?
-
-<strong>Permissions</strong>
-- Does the system have script-execution, data, or hardware-access requirements?
-- If so, what are they?
-
-<strong>Cloud provider</strong>
-- Which cloud provider will the system use?
-- What default security configuration options does it provide?
-- How do these options affect the system security requirements?
-
-<strong>Operating system</strong>
-- Which Operating System will the system use?
-- What default security configuration options does it offer?
-- How do these options affect the system security requirements?
-
-<strong>First- and third-party</strong>
-- Which first- and third-party services will the system use?
-- What default security configuration options do they offer?
-- How do these options affect the system security requirements?
-
-<strong>Accounts</strong>
-- What are the account types that will be used in the system, like users and administrators?
-- Will these accounts be local or cloud-enabled?
-- What access do they need and why?
-
-<strong>Identity & access control</strong>
-- How will the system help secure those accounts?
-- Will it rely on Microsoft Entra ID?
-- Will it use features like Access Control Lists (ACL), multi-factor authentication (MFA), and Session control?
-
-<strong>Tokens & sessions</strong>
-- Will the system process requests like SOAP or REST APIs?
-- How will it handle different sessions?
-
-<strong>Bypass</strong>
-- Will the system use or require back doors?
-- If so, how will it work?
-
-<strong>Logging, monitoring and backing up</strong>
-- What are the mechanisms the system uses to log security events, monitor for anomalies, and back up system data?
-- Which event types will it capture?
-
-<strong>Network</strong>
-- What are all the intrusion, detection, and protection systems that will be used?
-- How will communication be encrypted?
-
-<strong>Data</strong>
-- What type of data will the system create or handle?
-- What will the data classification type be?
-- How will the system trust data sources?
-- How will it parse data?
-- What will be the expected input and output behaviors?
-- How will validation be handled?
-- How will data be encrypted across all states?
-
-<strong>Secrets management</strong>
-- How will the system handle keys, certificates, and credentials?
-  </pre>
-
-  <div class="note">
-    <strong>Note:</strong> If you have a dedicated security team, schedule a whiteboarding session with them to go over the initial design. It will save you a considerable amount of time.
-  </div>
-
-</body>
-</html>
+<blockquote>
+  <strong>########## If you have a dedicated security team, schedule a whiteboarding session with them to go over the initial design. It will save you a considerable amount of time. ##########</strong>
+</blockquote>
