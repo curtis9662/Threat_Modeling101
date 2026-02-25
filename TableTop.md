@@ -14,7 +14,7 @@ The joint team synthesizes the findings to establish immediate containment proto
 
 BiWeekly Matrix
 
-| Session | EXP-401 IR Theme                              | Defender (security.microsoft.com) Focus | Target Audience Focus         |
+| Session | EXP-401 IR Theme                              | Defender (https://security.microsoft.com) Focus | Target Audience Focus         |
 |---------|-----------------------------------------------|----------------------------------------------------------------------------------------|-------------------------------|
 | Week 1  | Intro to Exploit Telemetry & Platform Setup   | Incident Graph, Timelines, & KQL Basics                                                | All: Baseline setting         |
 | Week 3  | Win32 Memory Corruption & ROP Chains          | Memory allocation alerts, Live Response                                                | L1-L2: Triage & Isolation     |
