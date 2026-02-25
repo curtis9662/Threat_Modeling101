@@ -36,20 +36,53 @@ Below is the detailed teaching outline for the core Top 10 IR scenarios. Use the
 
 ---
 
-## **Scenario 1: Win32 Memory Corruption & ROP Chains**
+## **Scenario 1: BEC PDF Phishing & O365 Credential Extraction**
 
-* **Technical Example:** A malicious Word document triggers a Use-After-Free (UAF). (A Use-After-Free (UAF) vulnerability is a critical memory safety issue that occurs when an application continues to use a pointer (a reference to a memory location) after that memory has been freed or deallocated. This is a form of dangling pointer bug, often found in languages with manual memory management like C or C++, which can be exploited to corrupt data, crash programs, or execute arbitrary malicious code) The attacker uses a Return-Oriented Programming (ROP) chain to call `VirtualAlloc` and execute shellcode.
+* **Technical Example:** A socially engineered email from a compromised business associate (Business Email Compromise) contains a malicious PDF attachment. The user opens the PDF and clicks an embedded `HTTPS://` link. (Embedded malicious links in PDFs are frequently used to bypass initial Secure Email Gateway (SEG) filters, as the payload is not attached directly to the email but hosted externally). The link redirects the user through a traffic distribution system to a `.ru` Command and Control (C2C) server, dropping a payload that installs a keylogger and a credential extractor. (An infostealer/credential extractor uses techniques like API hooking, token theft, or reading process memory to scrape authentication tokens and plaintext passwords directly from desktop applications like Microsoft Outlook and other O365 apps). 
+
 
 * **Step-by-Step GUI Navigation:**
-    1. Go to **Incidents & alerts** > **Alerts**.
-    2. Search for the alert: *Suspicious memory allocation* or *Exploit mitigation bypassed*.
-    3. Click the alert to open the details pane, then click **View in timeline** to locate the exact offset where `winword.exe` exhibited anomalous behavior.
-    4. Click the ellipsis (**...**) next to the device name and select **Initiate Live Response session**.
-    5. **L5/L6 Action:** Run `getfile` on the suspicious document or dump the process memory for analysis.
-* **Security Outcomes:**
-    * **L1:** Successfully isolate the compromised endpoint.
-    * **L3:** Update Attack Surface Reduction (ASR) rules to explicitly block Office applications from creating child processes.
+    1. Go to **Email & collaboration** > **Explorer** (Threat Explorer).
+    2. Search for the compromised sender's email address or the malicious PDF hash to trace the delivery blast radius across the tenant.
+    3. Navigate to **Incidents & alerts** > **Alerts**. Search for the alert: *Suspicious connection to known malicious IP/Domain* or *Credential theft activity*.
+    4. Click the alert to open the details pane, then click **View in timeline** to trace the exact offset where the PDF reader or browser process made an outbound connection to the `.ru` domain and dropped an unrecognized executable.
+    5. Click the ellipsis (**...**) next to the device name and select **Initiate Live Response session**.
 
+* **L5/L6 Action:** Run `getfile` on the dropped infostealer binary for static/dynamic analysis to extract additional C2C network indicators.
+
+* **Security Outcomes:**
+    * **L1:** Successfully isolate the compromised endpoint. Immediately trigger a password reset and revoke all active O365 session tokens in Microsoft Entra ID (Azure AD).
+    * **L3:** Update Tenant Allow/Block Lists (TABL) to explicitly block the `.ru` domain/IPs and tune Microsoft Defender for Office 365 *Safe Links* policies to enforce stricter time-of-click verification.
+
+### **Hunt: Proactive Sweep for Malicious .ru C2C Connections**
+
+* **The Goal:** Identify any endpoint across the tenant that successfully resolved or initiated a TCP/UDP connection to the threat actor's `.ru` infrastructure, indicating a user clicked the PDF link and the payload executed.
+
+
+```kql
+// Define the specific malicious domain or TLD identified in your L5/L6 analysis
+let MaliciousDomain = ".ru"; // Replace with the specific IOC, e.g., "evil-c2c-auth.ru"
+
+// 1. Hunt for successful network connections to the domain
+let NetworkConnections = DeviceNetworkEvents
+| where RemoteUrl endswith MaliciousDomain or RemoteUrl contains MaliciousDomain
+| where ActionType == "ConnectionSuccess"
+| project ConnectionTime = Timestamp, DeviceId, DeviceName, InitiatingProcessAccountName, InitiatingProcessFileName, RemoteUrl, RemoteIP, RemotePort;
+
+// 2. Cross-reference with processes making the connection to spot the dropped infostealer
+let DroppedPayloads = DeviceProcessEvents
+| project ProcessTime = Timestamp, DeviceId, FileName, FolderPath, ProcessCommandLine, SHA256;
+
+// Join the tables to tie the network connection directly to the executing process
+NetworkConnections
+| join kind=inner (DroppedPayloads) on DeviceId
+// Ensure the process execution happened around the same time as the network connection (within a 5-minute window)
+| where ProcessTime between ((ConnectionTime - 5m) .. (ConnectionTime + 5m))
+| project ConnectionTime, DeviceName, InitiatingProcessAccountName, RemoteUrl, RemoteIP, RemotePort, InitiatingProcessFileName, FolderPath, SHA256
+| sort by ConnectionTime desc
+```
+
+---
 ## **Scenario 2: Exploit Mitigation Bypasses (CFG/ASLR)**
 
 * **Technical Example:** A zero-day exploit bypasses Control Flow Guard (CFG) by overwriting an unguarded function pointer within a vulnerable third-party application.
