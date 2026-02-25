@@ -38,7 +38,7 @@ Below is the detailed teaching outline for the core Top 10 IR scenarios. Use the
 
 ## **Scenario 1: Win32 Memory Corruption & ROP Chains**
 
-* **Technical Example:** A malicious Word document triggers a Use-After-Free (UAF). The attacker uses a Return-Oriented Programming (ROP) chain to call `VirtualAlloc` and execute shellcode.
+* **Technical Example:** A malicious Word document triggers a Use-After-Free (UAF). (A Use-After-Free (UAF) vulnerability is a critical memory safety issue that occurs when an application continues to use a pointer (a reference to a memory location) after that memory has been freed or deallocated. This is a form of dangling pointer bug, often found in languages with manual memory management like C or C++, which can be exploited to corrupt data, crash programs, or execute arbitrary malicious code) The attacker uses a Return-Oriented Programming (ROP) chain to call `VirtualAlloc` and execute shellcode.
 
 * **Step-by-Step GUI Navigation:**
     1. Go to **Incidents & alerts** > **Alerts**.
