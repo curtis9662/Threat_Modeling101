@@ -1,5 +1,3 @@
-
-
 # **OSEE-Level TTX Execution Framework**
 Executing a Tabletop Exercise (TTX) within a strict 30-minute window requires aggressive timeboxing, particularly when addressing advanced Offensive Security Exploitation Expert (OSEE) attack vectors. To maximize operational efficacy and ensure actionable takeaways, enforce the following structured flow for every session:
 
