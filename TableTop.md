@@ -12,6 +12,25 @@ Tier 1–3 analysts take point, navigating the Microsoft Defender portal to acti
 
 # **Phase 3: Tactical Remediation (10 Minutes)**
 The joint team synthesizes the findings to establish immediate containment protocols and define long-term preventative security controls.
+---
+
+BiWeekly Matrix
+
+| Session | EXP-401 IR Theme                              | Defender (https://www.google.com/url?sa=E&source=gmail&q=security.microsoft.com) Focus | Target Audience Focus         |
+|---------|-----------------------------------------------|----------------------------------------------------------------------------------------|-------------------------------|
+| Week 1  | Intro to Exploit Telemetry & Platform Setup   | Incident Graph, Timelines, & KQL Basics                                                | All: Baseline setting         |
+| Week 3  | Win32 Memory Corruption & ROP Chains          | Memory allocation alerts, Live Response                                                | L1-L2: Triage & Isolation     |
+| Week 5  | Exploit Mitigation Bypasses (CFG/ASLR)        | Exploit Guard alerts, ASR Rules                                                        | L3-L4: Rule tuning            |
+| Week 7  | Sandbox & Browser Escapes                     | Child process anomalies, Integrity levels                                              | L2-L4: Timeline correlation   |
+| Week 9  | Windows Kernel Exploitation (Pool UAF)        | Privilege escalation alerts, Token theft                                               | L5-L6: Deep telemetry         |
+| Week 11 | Weaponizing Logic Flaws (ALPC/RPC)            | Network/RPC telemetry, Advanced Hunting                                                | L4-L6: KQL threat hunting     |
+| Week 13 | Bring Your Own Vulnerable Driver (BYOVD)      | Driver loads, WDAC, Indicator blocking                                                 | L3-L5: Remediation/Blocking   |
+| Week 15 | Advanced Credential Access (Memory Tampering) | LSASS access alerts, Credential Guard                                                  | L1-L3: Fast containment       |
+| Week 17 | Evasion via Direct Syscalls                   | API hooking bypasses, Unbacked memory                                                  | L5-L6: Reverse engineering    |
+| Week 19 | Reflective Injection & Process Hollowing      | Memory modification alerts, Process Trees                                              | L2-L4: Payload discovery      |
+| Week 21 | Advanced Persistence (Bootkits/Rootkits)      | UEFI/Boot sector alerts, Host re-imaging                                               | L3-L5: Eradication strategies |
+| Week 23 | Capstone: Full Exploit Chain to Ring 0        | End-to-end Incident Management                                                         | All: Full incident lifecycle  |
+
 
 # **📝 TTX Teaching Outline & Step-by-Step Scenarios**
 
