@@ -70,133 +70,79 @@ Below is the detailed teaching outline for the core Top 10 IR scenarios. Use the
     * Execute immediate host isolation.
     * **L4:** Initiate a proactive threat hunt for other endpoints running the identified vulnerable driver versions.
 
-## **Scenario 5: Bring Your Own Vulnerable Driver (BYOVD)**
-
-* **Technical Example:** A threat actor drops the infamous `capcom.sys` driver to blind EDR sensors in kernel space before deploying ransomware.
-* **Step-by-Step GUI Navigation:**
-    1. Go to **Hunting** > **Advanced hunting**.
-    2. Run the following KQL query to identify anomalous driver loads:
-       ```kql
-       DeviceImageLoadEvents 
-       | where FolderPath has_any ("temp", "downloads", "programdata") 
-       | where FileName endswith ".sys"
-       ```
-    3. Go to **Settings** > **Endpoints** > **Indicators**. 
-    4. Add the SHA-256 hash of the vulnerable driver to the block list.
-* **Security Outcomes:**
-    * Enable and strictly enforce the Microsoft Vulnerable Driver Blocklist via Windows Defender Application Control (WDAC).
-
-## **Scenario 6: Advanced Credential Access (LSASS Memory)**
-
-* **Technical Example:** Bypassing a noisy Mimikatz memory dump, the attacker uses an undocumented API to duplicate the LSASS process handle and read memory stealthily.
-* **Step-by-Step GUI Navigation:**
-    1. Go to **Alerts** > *Suspicious access to LSASS*.
-    2. Click on the alert and view the **Story** tab to identify the initiating process.
-    3. Navigate to **Settings** > **Endpoints** > **Advanced features** to verify if Tamper Protection is actively enabled.
-* **Security Outcomes:**
-    * Verify that Credential Guard is active across the fleet.
-    * **L1:** Master the distinction between false positives (e.g., third-party AV scanners) and true positive handle duplications.
-
-## **Scenario 7: Evasion via Direct Syscalls**
-
-* **Technical Example:** The attacker's payload unhooks standard `ntdll.dll` functions and leverages direct syscalls to allocate memory, completely bypassing standard EDR user-mode API hooks.
-* **Step-by-Step GUI Navigation:**
-    1. Use **Advanced Hunting** to query for anomalies in module loads.
-    2. Look for `DeviceProcessEvents` where a process performs network or file actions *without* the expected underlying DLLs loaded (using KQL joins).
-    3. Use **Live Response** to pull the suspect executable from the host.
-    4. **L6 Action:** Reverse engineer the pulled executable to map the syscall stubs.
-* **Security Outcomes:**
-    * Train analysts on the concept that an unnatural *lack* of expected telemetry (due to evasion) is a loud signal in itself.
-
-## **Scenario 8: Reflective Injection & Process Hollowing**
-
-* **Technical Example:** A legitimate `svchost.exe` is launched in a suspended state, its memory unmapped, and replaced with a malicious payload (Process Hollowing).
-
-* **Step-by-Step GUI Navigation:**
-    1. Go to **Alerts** > *Process hollowing detected*.
-    2. In the Incident view, expand the **Process Tree**. Note the suspicious lack of command-line arguments for the hollowed `svchost.exe`.
-    3. Click the device and select **Restrict app execution** to lock down the endpoint while maintaining SOC accessibility.
-* **Security Outcomes:**
-    * **L1:** Learn to spot anomalous parent-child process relationships (e.g., `winword.exe` spawning `svchost.exe`).
-    * **L3:** Extract and push relevant IOCs to the SIEM.
-
-## **Scenario 9: Weaponizing Logic Flaws (ALPC/RPC)**
-
-* **Technical Example:** Using an ALPC routing bug (e.g., Print Spooler / PetitPotam style) to coerce authentication or achieve local privilege escalation.
-* **Step-by-Step GUI Navigation:**
-    1. Go to **Hunting** > **Advanced hunting**.
-    2. Use KQL to track `DeviceNetworkEvents` targeting local loopback on RPC ports (135, 445) originating from non-system processes.
-    3. Use the **Device Inventory** to identify systems with the vulnerable services actively exposed.
-* **Security Outcomes:**
-    * Execute targeted service disablement (e.g., disabling the Print Spooler service on Domain Controllers).
-    * Update network segmentation rules to restrict RPC traffic.
-
-## **Scenario 10: Advanced Persistence (Bootkits)**
-
-* **Technical Example:** The attacker modifies UEFI variables to load a malicious bootloader, ensuring absolute persistence even after a complete OS reinstall (e.g., BlackLotus).
-
-* **Step-by-Step GUI Navigation:**
-    1. Go to **Alerts** and search for *Boot sector modification* or *Suspicious EFI variable modification*.
-    2. Check the **Device page** > **Security assessments** to verify if Secure Boot is enabled.
-    3. Select **Isolate Device**. *(Note: Bootkits often require physical intervention, so network isolation is critical immediately).*
-* **Security Outcomes:**
-    * Activate hardware-level incident response protocols.
-    * **L5/L6:** Coordinate with IT infrastructure teams to securely flash firmware or replace compromised hardware.
-
----
----
-# **🛡️ Advanced KQL Threat Hunting Cheat Sheet**
-
-This reference guide provides advanced Kusto Query Language (KQL) hunts mapped directly to our core Top 10 IR scenarios. Use these queries in the Microsoft Defender **Advanced Hunting** portal to proactively sweep for indicators of advanced exploitation.
-
----
-
-## **1. Win32 Memory Corruption & ROP Chains**
-* **The Goal:** Detect when a vulnerable application (like an Office product) is exploited to spawn an unexpected shell or script interpreter, a common post-ROP payload behavior.
-
-```kql
-// Detect Office applications spawning command shells or script interpreters
-DeviceProcessEvents
-| where InitiatingProcessFileName in~ ("winword.exe", "excel.exe", "powerpnt.exe", "msaccess.exe")
-| where FileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "rundll32.exe", "wscript.exe", "cscript.exe")
-| project Timestamp, DeviceName, InitiatingProcessFileName, FileName, ProcessCommandLine, InitiatingProcessCommandLine
-```
-
-## **2. Exploit Mitigation Bypasses (CFG/ASLR)**
-* **The Goal:** Surface events where Windows Exploit Guard successfully caught an attempt, or where an application repeatedly crashed (potentially indicating a failed ASLR bypass or ROP chain).
-
-```kql
-// Hunt for Exploit Guard violations and repeated application crashes (WER)
-DeviceEvents
-| where ActionType startswith "ExploitGuard" or ActionType == "AppCrash"
-| summarize CrashCount = count() by DeviceName, FileName, ActionType, Timestamp
-| where CrashCount > 2 // Filter out normal single crashes
-| sort by CrashCount desc
-```
-
-## **3. Sandbox & Browser Escapes**
-* **The Goal:** Identify processes that manage to break out of a Low Integrity or AppContainer environment to spawn a Medium, High, or System Integrity process.
-
-```kql
-// Detect Integrity Level escalation within a process tree
-DeviceProcessEvents
-| where InitiatingProcessIntegrityLevel in ("Low", "AppContainer")
-| where ProcessIntegrityLevel in ("High", "System")
-| project Timestamp, DeviceName, InitiatingProcessFileName, InitiatingProcessIntegrityLevel, FileName, ProcessIntegrityLevel, ProcessCommandLine
-```
-
-## **4. Windows Kernel Exploitation (Pool UAF)**
-* **The Goal:** Find standard user processes that suddenly execute with `NT AUTHORITY\SYSTEM` privileges without being spawned by a legitimate system service (indicative of token stealing in the kernel).
-
-```kql
-// Hunt for anomalous SYSTEM privilege execution
-DeviceProcessEvents
-| where AccountName == "SYSTEM"
-| where InitiatingProcessAccountName != "SYSTEM"
-// Exclude normal systemic behavior (adjust based on your environment)
-| where InitiatingProcessFileName !in~ ("services.exe", "svchost.exe", "smss.exe", "wininit.exe")
-| project Timestamp, DeviceName, InitiatingProcessFileName, InitiatingProcessAccountName, FileName, AccountName, ProcessCommandLine
-```
-
 ## **5. Bring Your Own Vulnerable Driver (BYOVD)**
-* **The Goal:** Catch threat actors dropping and loading kernel drivers (`.
+* **The Goal:** Catch threat actors dropping and loading kernel drivers (`.sys` files) from user-writable directories to blind EDR or map physical memory.
+
+```kql
+// Detect driver loading from suspicious/user-writable paths
+DeviceImageLoadEvents
+| where FileName endswith ".sys"
+| where FolderPath has_any ("\\Temp\\", "\\Users\\", "\\ProgramData\\", "\\Downloads\\")
+// Filter out legitimate Microsoft drivers if needed
+| where Issuer !has "Microsoft Corporation"
+| project Timestamp, DeviceName, FileName, FolderPath, SHA256, Issuer
+```
+
+## **6. Advanced Credential Access (LSASS Memory)**
+* **The Goal:** Identify non-standard processes obtaining a handle to `lsass.exe`. Advanced attackers avoid Mimikatz and instead use indirect API calls or handle duplication.
+
+```kql
+// Hunt for unusual processes accessing LSASS
+DeviceEvents
+| where ActionType == "OpenProcessApiCall"
+| where FileName =~ "lsass.exe"
+// Baseline this against your environment's legitimate tools (e.g., AV, management agents)
+| where InitiatingProcessFileName !in~ ("svchost.exe", "csrss.exe", "wininit.exe", "msmpeng.exe", "taskmgr.exe")
+| project Timestamp, DeviceName, InitiatingProcessFileName, InitiatingProcessCommandLine, FileName, AccessMask
+```
+
+## **7. Evasion via Direct Syscalls**
+* **The Goal:** Detect processes making network connections without having the standard networking DLLs (`ws2_32.dll`, `wininet.dll`) mapped into their memory, as direct syscalls often bypass user-mode API hooking.
+
+```kql
+// Detect network connections lacking underlying networking modules
+let NetworkProcs = DeviceNetworkEvents
+| where isnotempty(InitiatingProcessId)
+| distinct DeviceId, InitiatingProcessId;
+DeviceImageLoadEvents
+| where DeviceId in (NetworkProcs) and InitiatingProcessId in (NetworkProcs)
+| summarize LoadedModules = make_set(FileName) by DeviceId, InitiatingProcessId, InitiatingProcessFileName
+| where LoadedModules !has "ws2_32.dll" and LoadedModules !has "wininet.dll"
+// Exclude known raw-socket tools or false positives
+| where InitiatingProcessFileName !in~ ("ping.exe", "tracert.exe")
+```
+
+## **8. Reflective Injection & Process Hollowing**
+* **The Goal:** Find hollowed processes that typically launch without command-line arguments (e.g., just `svchost.exe`) from unusual parents, or exhibit cross-process memory allocation.
+
+```kql
+// Hunt for suspicious svchost.exe execution (often used for hollowing)
+DeviceProcessEvents
+| where FileName =~ "svchost.exe"
+| where isempty(ProcessCommandLine) or ProcessCommandLine == "svchost.exe"
+| where InitiatingProcessFileName !in~ ("services.exe", "rpcnet.exe")
+| project Timestamp, DeviceName, InitiatingProcessFileName, FileName, ProcessCommandLine
+```
+
+## **9. Weaponizing Logic Flaws (ALPC/RPC)**
+* **The Goal:** Detect processes making local RPC connections (often used in coercion or local privilege escalation chains like PetitPotam) that aren't expected to do so.
+
+```kql
+// Detect local loopback RPC connections from non-system processes
+DeviceNetworkEvents
+| where LocalIP == RemoteIP or RemoteIP == "127.0.0.1" or RemoteIP == "::1"
+| where RemotePort in (135, 445)
+| where InitiatingProcessAccountName != "SYSTEM"
+| project Timestamp, DeviceName, InitiatingProcessFileName, InitiatingProcessAccountName, RemoteIP, RemotePort
+```
+
+## **10. Advanced Persistence (Bootkits/Rootkits)**
+* **The Goal:** Look for tampering with the Boot Configuration Data (BCD) or attempts to modify EFI variables, which are critical precursors to bootkit installation.
+
+```kql
+// Hunt for Boot Configuration Data (BCD) tampering
+DeviceProcessEvents
+| where FileName =~ "bcdedit.exe"
+| where ProcessCommandLine has_any ("set", "deletevalue", "import", "/safeboot")
+| project Timestamp, DeviceName, InitiatingProcessFileName, FileName, ProcessCommandLine
+```
