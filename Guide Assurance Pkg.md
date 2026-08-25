@@ -5,7 +5,7 @@ Risk Tier	Tier 2
 Advisor: [Redacted]
 Date	08/17/2026 [Redacted]
 
-<img width="428" height="145" alt="image" src="https://github.com/user-attachments/assets/ea49db3c-0d4a-4835-bbc6-0f007e6cbb2b" />
+<img width="1580" height="146" alt="image" src="https://github.com/user-attachments/assets/b4802a01-f481-410d-aa06-ca9150bfccd0" />
 
 <img width="1590" height="749" alt="image" src="https://github.com/user-attachments/assets/2e54948c-42ed-47c2-bd9e-4091a2d60fef" />
 
@@ -15,4 +15,9 @@ Date	08/17/2026 [Redacted]
 
 <img width="1578" height="903" alt="image" src="https://github.com/user-attachments/assets/994e1dd9-7fee-4854-8898-0a940ef8d729" />
 
+Are all default credentials (see tool tip) removed, renamed or reset post first time usage?
+Are passwords compliant with the password strength requirements and session Lockout requirements  defined in CIP standards?
+Are password parameters for administrative accounts on in-scope systems configured to satisfy length, complexity, and age requirements defined in CIP standards?
+Are password parameters for service accounts on in-scope systems configured to satisfy length, complexity, and age requirements defined in CIP standards?
+"Are privileged user identity access reviews conducted for the IT system?
 
