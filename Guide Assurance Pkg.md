@@ -16,8 +16,17 @@ Date	08/17/2026 [Redacted]
 <img width="1578" height="903" alt="image" src="https://github.com/user-attachments/assets/994e1dd9-7fee-4854-8898-0a940ef8d729" />
 
 Are all default credentials (see tool tip) removed, renamed or reset post first time usage?
+
 Are passwords compliant with the password strength requirements and session Lockout requirements  defined in CIP standards?
+
 Are password parameters for administrative accounts on in-scope systems configured to satisfy length, complexity, and age requirements defined in CIP standards?
+
+<img width="753" height="318" alt="image" src="https://github.com/user-attachments/assets/1427c09d-6755-47f1-81eb-bb7e235c34f5" />
+
+
+
 Are password parameters for service accounts on in-scope systems configured to satisfy length, complexity, and age requirements defined in CIP standards?
+
 "Are privileged user identity access reviews conducted for the IT system?
+
 
